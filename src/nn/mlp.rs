@@ -65,6 +65,39 @@ impl MLP {
         Self { layers, param_size }
     }
 
+    pub fn train(&self, xs: &[Vec<Value>], ys: &[Value], steps: usize, learn_rate: f64) {
+        let parameters = self.parameters();
+
+        // 开始训练
+        for i in 1..=steps {
+            println!("[step:{}]", i);
+            println!("parameter 1: {:?}", parameters[0]);
+            // 预测值
+            let mut ypreds = Vec::<Value>::with_capacity(xs.len());
+            for x in xs {
+                let ypred = self.forward_one(x);
+                ypreds.push(ypred);
+            }
+            // 损失值
+            let mut loss = Value::new(0.0);
+            for (y, ypred) in ys.iter().zip(ypreds.iter()) {
+                loss = loss + (y.clone() - ypred.clone()).pow(2.0);
+            }
+            println!("loss: {}", loss);
+
+            // 反向传播计算梯度
+            self.zero_grad();
+            loss.backward();
+
+            // 梯度法更新参数
+            for p in parameters.iter() {
+                let d = p.data() - learn_rate * p.grad();
+                p.set_data(d);
+            }
+            println!()
+        }
+    }
+
     /// 前向推理
     pub fn forward(&self, inputs: &[Value]) -> Vec<Value> {
         let mut cur = inputs.to_vec();
@@ -134,38 +167,8 @@ mod tests {
             Value::new(-1.0),
             Value::new(1.0),
         ];
-
         let mlp = MLP::new(3, &[4, 4, 1], &mut 42);
-        let parameters = mlp.parameters();
-
-        // 开始训练
-        for i in 1..=20 {
-            println!("[step:{}]", i);
-            println!("parameter 1: {:?}", parameters[0]);
-            // 预测值
-            let mut ypreds = Vec::<Value>::with_capacity(xs.len());
-            for x in &xs {
-                let ypred = mlp.forward_one(x);
-                ypreds.push(ypred);
-            }
-            // 损失值
-            let mut loss = Value::new(0.0);
-            for (y, ypred) in ys.iter().zip(ypreds.iter()) {
-                loss = loss + (y.clone() - ypred.clone()).pow(2.0);
-            }
-            println!("loss: {}", loss);
-
-            // 反向传播计算梯度
-            mlp.zero_grad();
-            loss.backward();
-
-            // 梯度法更新参数
-            for p in parameters.iter() {
-                let d = p.data() - 0.1 * p.grad();
-                p.set_data(d);
-            }
-            println!()
-        }
+        mlp.train(&xs, &ys, 10, 0.1);
 
         // 进行预测
         let ypred: Vec<Value> = xs.iter().map(|x| mlp.forward_one(x)).collect();
