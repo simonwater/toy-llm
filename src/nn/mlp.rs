@@ -154,22 +154,23 @@ mod tests {
 
     #[test]
     fn test_multi_inputs() {
+        // 训练数据
         let xs = vec![
             vec![Value::new(2.0), Value::new(3.0), Value::new(-1.0)],
             vec![Value::new(3.0), Value::new(1.0), Value::new(0.5)],
             vec![Value::new(0.5), Value::new(1.0), Value::new(1.0)],
             vec![Value::new(1.0), Value::new(1.0), Value::new(-1.0)],
         ];
-        // 真实值
         let ys = vec![
             Value::new(1.0),
             Value::new(-1.0),
             Value::new(-1.0),
             Value::new(1.0),
         ];
+        // 构造感知机
         let mlp = MLP::new(3, &[4, 4, 1], &mut 42);
+        // 进行训练
         mlp.train(&xs, &ys, 10, 0.1);
-
         // 进行预测
         let ypred: Vec<Value> = xs.iter().map(|x| mlp.forward_one(x)).collect();
         println!("pred: {:?}", ypred);
