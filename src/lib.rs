@@ -1,3 +1,4 @@
+pub mod makemore;
 mod nn;
 mod utils;
 mod value;
