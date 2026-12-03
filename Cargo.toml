@@ -7,3 +7,5 @@ edition = "2024"
 candle-core = { version = "0.11.1", features = ["metal"] }
 candle-nn = { version = "0.11.1", features = ["metal"] }
 tokenizers = "0.23.2"
+rand = "0.10.4"
+anyhow = "1.0.59"

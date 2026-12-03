@@ -1,3 +1,5 @@
+mod weight_picker;
+
 use std::{
     fs::File,
     io::{self, BufRead},
